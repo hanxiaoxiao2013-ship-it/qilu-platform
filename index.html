@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>齐鲁文化解密计划</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+:root{
+  --gold:#c9a84c;--gl:#e8cc7a;--gd:#7a5e24;
+  --paper:#07050200;--jade:#2a6354;--jl:#42a07e;
+  --tm:#ede0c0;--td:#9a8a68;
+  --bg1:#0e0b05;--bg2:#161108;--bg3:#1e1809;
+  --bd:rgba(201,168,76,0.13);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:15px;}
+body{background:var(--bg1);color:var(--tm);font-family:'Noto Sans SC',sans-serif;min-height:100vh;min-height:-webkit-fill-available;overflow-x:hidden;}
+::-webkit-scrollbar{width:2px;}::-webkit-scrollbar-thumb{background:rgba(201,168,76,.15);border-radius:1px;}
+
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ══ PAGE SYSTEM ══ */
+.pg{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s ease;transform:translateY(14px);overflow:hidden;}
+.pg.in{opacity:1;pointer-events:all;transform:translateY(0);}
+.pg.out-up{opacity:0;transform:translateY(-14px);}
+
+/* ══ KEYFRAMES ══ */
+@keyframes breathe{0%,100%{box-shadow:0 0 22px rgba(201,168,76,.22),0 0 60px rgba(201,168,76,.06)}50%{box-shadow:0 0 50px rgba(201,168,76,.45),0 0 110px rgba(201,168,76,.12)}}
+@keyframes ring2{0%,100%{box-shadow:0 0 0 rgba(201,168,76,0)}50%{box-shadow:0 0 35px rgba(201,168,76,.16)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.8)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-300% center}100%{background-position:300% center}}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ SHARED COMPONENTS ══ */
+.gold-line{width:80px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.55),transparent);margin:0 auto;}
+.btn-gold{display:inline-flex;align-items:center;justify-content:center;padding:13px 40px;background:linear-gradient(135deg,#6a4e18,var(--gold));background-size:200% auto;color:#0e0b05;font-family:'Noto Serif SC',serif;font-size:15px;font-weight:700;letter-spacing:2px;border:none;cursor:pointer;border-radius:3px;clip-path:polygon(7px 0%,calc(100% - 7px) 0%,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0% calc(100% - 7px),0% 7px);transition:all .28s;-webkit-appearance:none;animation:shimmer 4s linear infinite;}
+.btn-gold:active{transform:scale(.97);}
+.btn-ghost{padding:9px 22px;background:transparent;border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:13px;letter-spacing:1px;cursor:pointer;border-radius:3px;transition:all .2s;-webkit-appearance:none;}
+.btn-ghost:active{background:rgba(201,168,76,.08);}
+
+.fi{width:100%;padding:11px 13px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.15);border-radius:6px;color:var(--tm);font-size:15px;font-family:'Noto Sans SC',sans-serif;transition:border-color .2s;-webkit-appearance:none;}
+.fi:focus{outline:none;border-color:rgba(201,168,76,.45);}
+textarea.fi{resize:none;line-height:1.75;}
+select.fi{cursor:pointer;}
+.frow{margin-bottom:14px;}
+.flbl{display:block;font-size:11px;color:var(--td);letter-spacing:1px;margin-bottom:5px;}
+
+.bs{padding:9px 16px;font-size:12px;border-radius:5px;cursor:pointer;transition:all .2s;letter-spacing:1px;border:none;-webkit-appearance:none;}
+.bs:active{transform:scale(.96);}
+.bs-g{background:linear-gradient(135deg,var(--gd),var(--gold));color:#0e0b05;font-weight:700;}
+.bs-o{background:transparent;border:1px solid rgba(201,168,76,.3);color:var(--gold);}
+.bs-r{background:rgba(100,18,18,.18);border:1px solid rgba(180,50,50,.3);color:#c07070;}
+.bs-j{background:rgba(42,99,84,.18);border:1px solid rgba(66,160,126,.3);color:var(--jl);}
+
+.diff-e{background:rgba(42,99,84,.14);border:1px solid rgba(66,160,126,.28);color:var(--jl);padding:3px 9px;border-radius:20px;font-size:11px;}
+.diff-m{background:rgba(201,168,76,.11);border:1px solid rgba(201,168,76,.28);color:var(--gold);padding:3px 9px;border-radius:20px;font-size:11px;}
+.diff-h{background:rgba(100,18,18,.14);border:1px solid rgba(180,50,50,.28);color:#c07070;padding:3px 9px;border-radius:20px;font-size:11px;}
+
+/* Toast */
+.toast{position:fixed;bottom:calc(24px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(10px);background:rgba(42,99,84,.95);border:1px solid rgba(66,160,126,.35);border-radius:6px;padding:10px 20px;font-size:13px;color:var(--jl);z-index:9999;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;max-width:90vw;text-overflow:ellipsis;overflow:hidden;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Shard pop */
+.shard-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.88);background:rgba(10,8,3,.97);border:1px solid rgba(201,168,76,.42);border-radius:12px;padding:30px 40px;text-align:center;z-index:9998;opacity:0;pointer-events:none;transition:all .3s;width:80vw;max-width:300px;}
+.shard-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:all;}
+
+/* ══════════════════════
+   HOME PAGE
+══════════════════════ */
+#pgHome{background:radial-gradient(ellipse 80% 55% at 50% 42%,rgba(201,168,76,.055),transparent 65%),var(--bg1);align-items:center;justify-content:center;text-align:center;padding:20px;}
+
+.home-ring{width:100px;height:100px;border-radius:50%;border:1.5px solid rgba(201,168,76,.52);animation:breathe 3.6s ease-in-out infinite;margin-bottom:24px;position:relative;flex-shrink:0;}
+.home-ring::before{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(201,168,76,.18);animation:ring2 3.6s ease-in-out infinite;}
+.home-ring::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(201,168,76,.07);animation:ring2 3.6s ease-in-out infinite .4s;}
+
+.home-sub{font-size:10px;letter-spacing:5px;color:var(--gd);margin-bottom:10px;}
+.home-title{font-family:'Noto Serif SC',serif;font-size:clamp(24px,7vw,44px);font-weight:900;color:var(--gold);letter-spacing:3px;line-height:1.2;text-shadow:0 0 50px rgba(201,168,76,.3);margin-bottom:6px;}
+.home-en{font-size:9px;letter-spacing:4px;color:rgba(154,138,104,.5);margin-bottom:24px;}
+.home-quote{max-width:320px;font-size:13px;line-height:1.95;color:var(--td);margin-bottom:30px;padding:0 8px;}
+.home-quote em{color:rgba(201,168,76,.8);font-style:normal;}
+
+/* ══════════════════════
+   LOGIN PAGE
+══════════════════════ */
+#pgLogin{background:var(--bg1);align-items:center;justify-content:flex-start;padding-top:calc(60px + var(--safe-top));overflow-y:auto;}
+.login-inner{width:100%;max-width:400px;padding:0 20px 40px;display:flex;flex-direction:column;align-items:center;}
+.login-ring{width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(201,168,76,.48);animation:breathe 3.6s ease-in-out infinite;margin-bottom:16px;position:relative;flex-shrink:0;}
+.login-ring::before{content:'';position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(201,168,76,.16);}
+.login-back{position:absolute;top:calc(16px + var(--safe-top));left:16px;font-size:13px;color:var(--td);cursor:pointer;letter-spacing:1px;padding:8px;z-index:20;display:flex;align-items:center;gap:4px;}
+.l-card{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.16);border-radius:8px;padding:22px 20px;width:100%;}
+.l-tabs{display:flex;border:1px solid rgba(201,168,76,.13);border-radius:6px;overflow:hidden;margin-bottom:18px;}
+.l-tab{flex:1;padding:10px;text-align:center;font-size:13px;color:var(--td);cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.l-tab.on{background:rgba(201,168,76,.12);color:var(--gold);}
+.l-inp{width:100%;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.15);border-radius:6px;color:var(--tm);font-size:15px;font-family:'Noto Sans SC',sans-serif;margin-bottom:11px;-webkit-appearance:none;}
+.l-inp:focus{outline:none;border-color:rgba(201,168,76,.42);}
+.load-wrap{width:100%;margin:8px 0;display:none;}
+.load-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.load-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gd),var(--gold));border-radius:2px;transition:width .08s linear;}
+.load-txt{font-size:11px;color:var(--td);margin-top:5px;letter-spacing:1px;text-align:center;}
+
+/* ══════════════════════
+   DASHBOARD
+══════════════════════ */
+#pgDash{background:var(--bg1);flex-direction:column;}
+.dash-bar{flex-shrink:0;display:flex;align-items:center;padding:0 16px;height:calc(50px + var(--safe-top));padding-top:var(--safe-top);background:rgba(10,8,3,.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd);z-index:50;}
+.dash-logo{font-family:'Noto Serif SC',serif;font-size:13px;color:var(--gold);letter-spacing:1px;margin-right:auto;}
+.role-pill{padding:3px 9px;border-radius:20px;font-size:10px;letter-spacing:1px;}
+.rp-t{background:rgba(100,18,18,.2);border:1px solid rgba(180,50,50,.3);color:#c07070;}
+.rp-s{background:rgba(42,99,84,.16);border:1px solid rgba(66,160,126,.28);color:var(--jl);}
+.shard-pill{display:flex;align-items:center;gap:4px;padding:3px 10px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:20px;font-size:12px;color:var(--gold);margin:0 8px;}
+.dash-exit{font-size:12px;color:var(--td);cursor:pointer;padding:4px;}
+
+#dashAnn{flex-shrink:0;background:linear-gradient(90deg,rgba(100,18,18,.28),rgba(100,18,18,.1),rgba(100,18,18,.28));border-bottom:1px solid rgba(180,50,50,.22);padding:8px 16px;text-align:center;font-size:11px;color:#c07070;letter-spacing:2px;display:none;}
+.dash-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.dash-body{padding:16px;max-width:700px;margin:0 auto;}
+
+.dash-welcome{margin-bottom:18px;}
+.dash-greeting{font-family:'Noto Serif SC',serif;font-size:17px;color:var(--gold);margin-bottom:3px;}
+.dash-hint{font-size:12px;color:var(--td);line-height:1.8;}
+.prog-row{display:flex;align-items:center;gap:12px;background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.14);border-radius:5px;padding:12px 16px;margin-bottom:18px;}
+.pr-bar{flex:1;height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.pr-fill{height:100%;background:linear-gradient(90deg,var(--gd),var(--gold));border-radius:2px;transition:width 1.2s ease;}
+.pr-pct{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap;}
+
+/* Field grid — 2 columns on mobile */
+.field-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:600px){.field-grid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:900px){.field-grid{grid-template-columns:repeat(4,1fr);}}
+.fc{border-radius:8px;padding:14px 12px;cursor:default;transition:all .28s;position:relative;overflow:hidden;}
+.fc.open{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.26);cursor:pointer;}
+.fc.open::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.6),transparent);}
+.fc.open:active{background:rgba(201,168,76,.08);transform:scale(.97);}
+.fc.locked{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);opacity:.38;}
+.fc.done{background:rgba(42,99,84,.04);border:1px solid rgba(66,160,126,.2);}
+.fc.done::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(66,160,126,.5),transparent);}
+.fc-icon{font-size:24px;margin-bottom:7px;}
+.fc-num{font-size:9px;letter-spacing:2px;color:var(--td);margin-bottom:2px;}
+.fc-name{font-family:'Noto Serif SC',serif;font-size:13px;color:var(--tm);margin-bottom:1px;}
+.fc-tagline{font-size:10px;color:var(--gd);font-style:italic;margin-bottom:7px;}
+.fc-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;letter-spacing:1px;}
+.fcb-o{background:rgba(201,168,76,.13);color:var(--gold);border:1px solid rgba(201,168,76,.28);}
+.fcb-d{background:rgba(42,99,84,.18);color:var(--jl);border:1px solid rgba(66,160,126,.28);}
+.fcb-l{background:rgba(255,255,255,.04);color:var(--td);border:1px solid rgba(255,255,255,.07);}
+.fc-pbar{margin-top:8px;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.fc-pf{height:100%;background:linear-gradient(90deg,var(--gd),var(--gold));border-radius:2px;}
+
+/* Teacher tabs — horizontal scroll on mobile */
+.t-tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--bd);margin-bottom:16px;-ms-overflow-style:none;scrollbar-width:none;}
+.t-tabs::-webkit-scrollbar{display:none;}
+.t-tab{flex-shrink:0;padding:9px 14px;font-size:12px;color:var(--td);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;letter-spacing:1px;}
+.t-tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* ══════════════════════
+   UNIT PAGE
+══════════════════════ */
+#pgUnit{background:var(--bg1);flex-direction:column;}
+.unit-bar{flex-shrink:0;display:flex;align-items:center;padding:0 14px;height:calc(50px + var(--safe-top));padding-top:var(--safe-top);background:rgba(10,8,3,.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd);gap:10px;z-index:50;}
+.ub-back{font-size:22px;cursor:pointer;color:var(--td);line-height:1;padding:4px;min-width:36px;text-align:center;}
+.ub-title{font-family:'Noto Serif SC',serif;font-size:14px;color:var(--gold);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ub-shards{font-size:12px;color:var(--gold);white-space:nowrap;}
+
+/* Step tabs — scrollable */
+.step-tabs{flex-shrink:0;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;background:rgba(8,6,2,.9);border-bottom:1px solid var(--bd);-ms-overflow-style:none;scrollbar-width:none;}
+.step-tabs::-webkit-scrollbar{display:none;}
+.s-tab{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:10px 14px;font-size:11px;color:var(--td);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.s-tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.s-tab.done{color:var(--jl);}
+.s-num{width:16px;height:16px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+
+.unit-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.unit-body{padding:16px;max-width:700px;margin:0 auto;}
+.u-step{display:none;animation:slideUp .22s ease;}
+.u-step.on{display:block;}
+
+/* Story boxes */
+.sb{background:rgba(201,168,76,.035);border:1px solid rgba(201,168,76,.13);border-radius:6px;padding:14px 16px;margin-bottom:12px;}
+.sb-lbl{font-size:9px;letter-spacing:3px;color:var(--gd);margin-bottom:6px;text-transform:uppercase;}
+.sb-txt{font-size:14px;line-height:1.95;color:var(--td);}
+.sb-txt em{color:rgba(201,168,76,.8);font-style:normal;}
+.sb-txt strong{color:var(--tm);}
+
+/* Clue box */
+.clue-box{background:rgba(100,18,18,.07);border:1px solid rgba(180,50,50,.18);border-radius:6px;padding:12px 14px;margin-top:12px;}
+.clue-lbl{font-size:9px;letter-spacing:3px;color:#b06060;margin-bottom:6px;text-transform:uppercase;}
+.clue-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--td);padding:3px 0;line-height:1.5;}
+.c-dot{width:6px;height:6px;border-radius:50%;background:rgba(201,168,76,.2);flex-shrink:0;margin-top:5px;}
+.c-dot.lit{background:var(--gold);box-shadow:0 0 5px rgba(201,168,76,.5);}
+.clue-row.dim{opacity:.35;}
+
+/* Video */
+.vid-box{background:#000;border:1px solid var(--bd);border-radius:8px;aspect-ratio:16/9;position:relative;overflow:hidden;margin-bottom:14px;cursor:pointer;}
+.vid-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.07),rgba(42,99,84,.04));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.vid-btn{width:52px;height:52px;border-radius:50%;background:rgba(201,168,76,.16);border:2px solid rgba(201,168,76,.42);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s;}
+.vid-box:active .vid-btn{background:rgba(201,168,76,.28);}
+.vid-bars{display:flex;gap:3px;align-items:flex-end;height:28px;}
+.vid-bar{width:3px;background:var(--gold);border-radius:1px;animation:wave 1s ease-in-out infinite;}
+
+/* Choices */
+.choice-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.choice{padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:6px;cursor:pointer;transition:all .22s;display:flex;align-items:flex-start;gap:10px;}
+.choice:active{transform:scale(.98);}
+.choice.sel{border-color:var(--gold);background:rgba(201,168,76,.07);}
+.choice.cor{border-color:var(--jl);background:rgba(42,99,84,.1);}
+.choice.wrg{border-color:rgba(180,50,50,.4);background:rgba(100,18,18,.08);}
+.ch-ltr{width:22px;height:22px;border-radius:50%;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold);flex-shrink:0;margin-top:1px;}
+.ch-txt{font-size:13px;color:var(--td);line-height:1.55;flex:1;}
+
+/* Image clue */
+.img-frame{border-radius:8px;border:1px solid var(--bd);overflow:hidden;margin-bottom:12px;}
+.img-inner{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#181208,#0c1810,#080c18);display:flex;align-items:center;justify-content:center;position:relative;}
+.img-inner::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 35% 40%,rgba(201,168,76,.07),transparent 55%);}
+.img-caption{padding:7px 12px;background:rgba(0,0,0,.45);font-size:10px;color:var(--td);letter-spacing:1px;}
+
+/* Keyword zone */
+.kw-zone{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.15);border-radius:6px;padding:13px 14px;margin-top:12px;}
+.kw-lbl{font-size:9px;letter-spacing:3px;color:var(--gd);margin-bottom:7px;text-transform:uppercase;}
+.kw-row{display:flex;gap:8px;}
+.kw-inp{flex:1;padding:10px 13px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.17);border-radius:5px;color:var(--tm);font-size:15px;font-family:'Noto Serif SC',serif;letter-spacing:1px;-webkit-appearance:none;}
+.kw-inp:focus{outline:none;border-color:rgba(201,168,76,.42);}
+.kw-hints{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.kw-hint{padding:3px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;font-size:10px;color:var(--td);}
+
+/* ══════════════════════
+   LULING CHAT (AI金手指)
+══════════════════════ */
+.luling-wrap{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:300px;}
+.luling-hdr{padding:10px 0;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.ll-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--jade));display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(201,168,76,.28);flex-shrink:0;position:relative;}
+.ll-ping{position:absolute;inset:0;border-radius:50%;background:rgba(201,168,76,.25);animation:ping 1.5s ease-out infinite;}
+.ll-name{font-size:14px;color:var(--tm);}
+.ll-status{font-size:10px;color:var(--jl);}
+.ll-badge{margin-left:auto;padding:3px 10px;background:rgba(201,168,76,.09);border:1px solid rgba(201,168,76,.18);border-radius:20px;font-size:9px;color:var(--gold);white-space:nowrap;}
+
+/* Bonus ping — extra shards alert */
+.bonus-alert{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(42,99,84,.08));border:1px solid rgba(201,168,76,.3);border-radius:6px;padding:10px 13px;display:flex;align-items:center;gap:10px;margin:6px 0;animation:slideUp .3s ease;}
+.bonus-icon{font-size:22px;animation:float 2s ease-in-out infinite;}
+.bonus-txt{font-size:12px;color:var(--gl);line-height:1.5;flex:1;}
+
+.chat-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0;display:flex;flex-direction:column;gap:10px;}
+.c-msg{display:flex;gap:8px;max-width:92%;}
+.c-msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.c-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.c-msg.ai .c-av{background:linear-gradient(135deg,var(--gd),var(--jade));}
+.c-msg.user .c-av{background:rgba(42,99,84,.2);}
+.c-bub{padding:9px 12px;border-radius:6px;font-size:13px;line-height:1.8;max-width:100%;}
+.c-msg.ai .c-bub{background:rgba(201,168,76,.055);border:1px solid rgba(201,168,76,.12);color:var(--td);}
+.c-msg.user .c-bub{background:rgba(42,99,84,.1);border:1px solid rgba(66,160,126,.15);color:var(--tm);}
+
+/* AI image result */
+.ai-img-box{width:100%;border-radius:8px;overflow:hidden;border:1px solid rgba(201,168,76,.2);margin-top:8px;}
+.ai-img-loading{padding:20px;text-align:center;background:rgba(201,168,76,.04);font-size:12px;color:var(--td);}
+.ai-img-loading .spin-icon{display:inline-block;animation:spin 1s linear infinite;margin-bottom:6px;font-size:20px;}
+.ai-img-result{width:100%;display:block;}
+
+.qr-row{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0;flex-shrink:0;}
+.qr{padding:6px 12px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:20px;font-size:11px;color:var(--gold);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.qr:active{background:rgba(201,168,76,.14);}
+
+.chat-inp-row{border-top:1px solid var(--bd);padding-top:10px;display:flex;gap:8px;flex-shrink:0;}
+.chat-ta{flex:1;padding:9px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.15);border-radius:6px;color:var(--tm);font-size:14px;font-family:'Noto Sans SC',sans-serif;resize:none;min-height:40px;max-height:90px;-webkit-appearance:none;}
+.chat-ta:focus{outline:none;border-color:rgba(201,168,76,.38);}
+
+/* Image gen button */
+.img-gen-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);border-radius:6px;font-size:12px;color:var(--gold);cursor:pointer;margin-top:8px;transition:all .2s;-webkit-appearance:none;border:none;width:100%;}
+.img-gen-btn:active{background:rgba(201,168,76,.14);}
+
+/* Task cards */
+.tc{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:11px;transition:all .25s;}
+.tc:active{transform:scale(.99);}
+.tc-hd{padding:10px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.tc-rwd{font-size:14px;color:var(--gold);font-weight:700;margin-left:auto;}
+.tc-body{padding:12px 13px;}
+.tc-name{font-family:'Noto Serif SC',serif;font-size:14px;color:var(--tm);margin-bottom:4px;}
+.tc-desc{font-size:13px;color:var(--td);line-height:1.7;margin-bottom:8px;}
+.tc-hint{background:rgba(201,168,76,.04);border-left:2px solid rgba(201,168,76,.22);padding:6px 10px;border-radius:0 3px 3px 0;font-size:12px;color:var(--td);margin-bottom:8px;line-height:1.6;}
+.tc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.tc-tag{padding:2px 7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:20px;font-size:9px;color:var(--td);}
+
+/* Upload */
+.up-zone{border:1.5px dashed rgba(201,168,76,.2);border-radius:8px;padding:20px;text-align:center;cursor:pointer;position:relative;transition:all .2s;}
+.up-zone:active{background:rgba(201,168,76,.04);}
+.up-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.file-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:3px;font-size:10px;color:var(--tm);margin:2px;}
+
+.cl-item{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:5px;cursor:pointer;margin-bottom:6px;transition:all .2s;}
+.cl-item:active{transform:scale(.98);}
+.cl-item.chk{border-color:rgba(66,160,126,.26);background:rgba(42,99,84,.05);}
+.cl-box{width:18px;height:18px;border-radius:3px;border:1.5px solid rgba(201,168,76,.26);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px;}
+.cl-item.chk .cl-box{background:var(--jade);border-color:var(--jade);color:#fff;}
+
+/* Score grid */
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px;}
+.sc-box{text-align:center;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:10px 4px;}
+.sc-v{font-size:16px;font-weight:700;color:var(--gold);}
+.sc-bar{height:2px;background:rgba(255,255,255,.05);border-radius:1px;margin:4px 3px 0;overflow:hidden;}
+.sc-bf{height:100%;background:linear-gradient(90deg,var(--gd),var(--gold));border-radius:1px;}
+.sc-d{font-size:9px;color:var(--td);margin-top:3px;}
+
+.next-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gd),var(--gold));color:#0e0b05;font-family:'Noto Serif SC',serif;font-size:14px;font-weight:700;letter-spacing:2px;border:none;cursor:pointer;border-radius:5px;transition:all .25s;margin-top:16px;-webkit-appearance:none;padding-bottom:calc(14px + var(--safe-bot));}
+.next-btn:active{transform:scale(.98);}
+
+/* Bottom safe area spacer */
+.safe-bot{height:calc(16px + var(--safe-bot));}
+
+/* Responsive tweaks for PC */
+@media(min-width:768px){
+  .home-title{font-size:48px;}
+  .home-quote{max-width:480px;font-size:14px;}
+  #pgLogin{align-items:center;justify-content:center;padding-top:0;}
+  .login-inner{padding:40px 0;}
+  .unit-body,.dash-body{padding:24px;}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- HOME -->
+<div class="pg in" id="pgHome">
+  <div class="home-ring"></div>
+  <div class="home-sub">山东旅游职业学院 · 商品创意与展示设计</div>
+  <h1 class="home-title">齐鲁文化解密计划</h1>
+  <div class="home-en">QILU CULTURAL DECRYPTION PROJECT</div>
+  <div style="margin:18px 0 24px"><div class="gold-line"></div></div>
+  <p class="home-quote">八枚失落的灵石，封印着齐鲁文明的记忆。<br>从<em>泰山封禅</em>到<em>鲁绣针线</em>，从<em>黄河入海</em>到<em>沂蒙红色</em>——<br>你，就是被选中的<em>文化解密员</em>。</p>
+  <button class="btn-gold" onclick="goPage('pgHome','pgLogin')">接受召唤 · 开始解密</button>
+</div>
+
+<!-- LOGIN -->
+<div class="pg" id="pgLogin" style="position:relative;">
+  <span class="login-back" onclick="goPage('pgLogin','pgHome')">← 返回</span>
+  <div class="login-inner">
+    <div class="login-ring"></div>
+    <div style="font-family:'Noto Serif SC',serif;font-size:17px;color:var(--gold);letter-spacing:2px;margin-bottom:3px;text-align:center;">进入平台</div>
+    <div style="font-size:11px;color:var(--td);margin-bottom:18px;letter-spacing:2px;text-align:center;">请选择身份</div>
+    <div class="l-card">
+      <div class="l-tabs">
+        <div class="l-tab on" id="ltT" onclick="switchLT('t')">👩‍🏫 教师</div>
+        <div class="l-tab" id="ltS" onclick="switchLT('s')">🎓 学生</div>
+      </div>
+      <div id="tForm">
+        <input class="l-inp" id="tPass" type="password" placeholder="教师密码（teacher123）"/>
+        <div class="load-wrap" id="tLoad"><div class="load-bar"><div class="load-fill" id="tFill"></div></div><div class="load-txt" id="tTxt"></div></div>
+        <button class="btn-gold" style="width:100%;padding:13px;" onclick="loginTeacher()">进入管理后台</button>
+        <div style="font-size:11px;color:var(--td);text-align:center;margin-top:8px;">默认密码：<em style="color:var(--gold)" onclick="document.getElementById('tPass').value='teacher123'">teacher123</em></div>
+      </div>
+      <div id="sForm" style="display:none">
+        <input class="l-inp" id="sName" placeholder="请输入你的姓名"/>
+        <input class="l-inp" id="sId" placeholder="学号（可选）"/>
+        <div class="load-wrap" id="sLoad"><div class="load-bar"><div class="load-fill" id="sFill"></div></div><div class="load-txt" id="sTxt"></div></div>
+        <button class="btn-gold" style="width:100%;padding:13px;" onclick="loginStudent()">开始解密之旅 →</button>
+        <div style="font-size:11px;color:var(--td);text-align:center;margin-top:8px;">输入姓名即可进入</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="pg" id="pgDash">
+  <div class="dash-bar">
+    <div class="dash-logo">🔮 齐鲁解密</div>
+    <div class="role-pill" id="dashRole"></div>
+    <div class="shard-pill" id="dashShards" style="display:none">🔷<span id="shardNum">0</span></div>
+    <div class="dash-exit" onclick="logout()">退出</div>
+  </div>
+  <div id="dashAnn"></div>
+  <div class="dash-scroll"><div class="dash-body" id="dashBody"></div></div>
+</div>
+
+<!-- UNIT -->
+<div class="pg" id="pgUnit">
+  <div class="unit-bar">
+    <div class="ub-back" onclick="goPage('pgUnit','pgDash')">←</div>
+    <div class="ub-title" id="ubTitle">灵识召唤</div>
+    <div class="ub-shards" id="ubShards">🔷0</div>
+  </div>
+  <div class="step-tabs" id="stepTabs"></div>
+  <div class="unit-scroll"><div class="unit-body" id="unitBody"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="shard-pop" id="shardPop">
+  <div style="font-size:38px;margin-bottom:7px;animation:float 2s ease-in-out infinite">🔷</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:24px;color:var(--gold);margin-bottom:3px" id="spAmt">+30</div>
+  <div style="font-size:11px;color:var(--td)">文化碎片已到账！</div>
+  <button style="margin-top:13px;padding:9px 22px;background:linear-gradient(135deg,var(--gd),var(--gold));color:#0e0b05;border:none;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;" onclick="document.getElementById('shardPop').classList.remove('show')">继续 →</button>
+</div>
+
+<script>
+// ════════════ CANVAS ════════════
+(()=>{
+  const cv=document.getElementById('bg'),ctx=cv.getContext('2d');
+  let W,H,P=[];
+  const rz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
+  rz();addEventListener('resize',rz);
+  for(let i=0;i<50;i++)P.push({x:Math.random()*1600,y:Math.random()*1200,vx:(Math.random()-.5)*.13,vy:(Math.random()-.5)*.13,r:Math.random()*1.3+.35,a:Math.random()*.22+.05,d:Math.random()>.62});
+  const dd=(x,y,s,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.globalAlpha=a;ctx.fillStyle='#c9a84c';ctx.fillRect(-s,-s,s*2,s*2);ctx.restore();};
+  const tick=()=>{ctx.clearRect(0,0,W,H);P.forEach(p=>{p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.d?dd(p.x,p.y,p.r,p.a*.35):(ctx.beginPath(),ctx.arc(p.x,p.y,p.r,0,Math.PI*2),ctx.fillStyle=`rgba(201,168,76,${p.a*.3})`,ctx.fill());});requestAnimationFrame(tick);};
+  tick();
+})();
+
+// ════════════ PAGE TRANSITIONS ════════════
+function goPage(from,to){
+  const f=document.getElementById(from),t=document.getElementById(to);
+  f.classList.add('out-up');
+  setTimeout(()=>{f.classList.remove('in','out-up');t.classList.add('in');},380);
+}
+
+// ════════════ CONFIG ════════════
+// 豆包API配置 — 填入你的API Key后即可使用真实AI
+const DOUBAO_CONFIG = {
+  apiKey: 'YOUR_DOUBAO_API_KEY',  // 👈 在豆包开放平台申请后填入这里
+  chatModel: 'doubao-pro-4k',      // 文字对话模型
+  imgModel: 'doubao-seedream-3-0', // 图像生成模型（即梦AI）
+  baseUrl: 'https://ark.cn-beijing.volces.com/api/v3'
+};
+// Claude API备用（当前环境可用）
+const CLAUDE_KEY = ''; // 留空则自动用平台内置
+
+// ════════════ DATA ════════════
+const SK='qilu-v6';
+let S={
+  units:[
+    {id:1,icon:'🔮',name:'灵识召唤',tagline:'文化觉醒',theme:'齐鲁文化概览',open:true,
+     story:'六千年前，泰沂山麓的先民捏制出<em>蛋壳黑陶</em>——"黑如漆、亮如镜、薄如纸、硬如瓷"，这是龙山文化留给世界的第一张设计名片。三千年前，姜太公封齐、周公封鲁，两种文明气质在泰山南北分野：<em>齐文化尚功利、重创新</em>；<em>鲁文化崇礼义、重传统</em>。如今，作为<em>文化修复者</em>，你的使命是将这片土地的文化基因转化为当代旅游商品的创意语言。',
+     videoTitle:'《齐鲁文明溯源》导览影像',videoUrl:'',
+     quiz:[
+       {q:'龙山文化"蛋壳黑陶"的特点是？',opts:['红色厚重','黑如漆·亮如镜·薄如纸·硬如瓷','白色透明','黄色粗糙'],ans:1},
+       {q:'"齐纨鲁缟"指的是？',opts:['齐鲁两国军队','齐鲁精美丝织品','两国陶器','两国城墙'],ans:1},
+       {q:'旅游商品设计核心三要素？',opts:['便宜耐用好看','文化性·趣味性·纪念性','实用新颖独特','本土天然手工'],ans:1},
+       {q:'山东有多少项人类非遗代表作？',opts:['4项','6项','8项','12项'],ans:2},
+       {q:'不属于泰山文化核心符号的是？',opts:['封禅文化','石敢当','碧霞元君','龙山黑陶'],ans:3}
+     ],
+     tasks:[
+       {diff:'e',name:'绘制齐鲁文化旅游商品思维导图',desc:'梳理齐鲁文化核心元素与旅游商品开发方向，构建完整思维导图。',hint:'可参考泰山石敢当IP、大汶口陶器纹样、鲁绣图案，思考商品化可能（书签、帆布包、马克杯等）。',tags:['思维导图','AI辅助','个人/小组均可'],shards:50,slots:99,claimed:0},
+       {diff:'m',name:'设计齐鲁文化主题旅游伴手礼',desc:'选取一文化元素，设计具市场潜力的旅游伴手礼，提交AI辅助效果图+设计说明书。',hint:'参考"遇石记"泰山玉文创：文化符号提炼+功能载体+消费场景，定价参考100-300元。',tags:['伴手礼设计','AI图像生成','小组合作'],shards:100,slots:3,claimed:0},
+       {diff:'h',name:'构建齐鲁文创品牌概念系统',desc:'为虚构文创品牌构建完整概念：定位、视觉识别、产品线规划与核心故事。',hint:'参考"五福泰山"策略：文化IP化→品牌化→产品化→市场化。',tags:['品牌策划','AI设计','PPT+图片'],shards:150,slots:2,claimed:0}
+     ]},
+    {id:2,icon:'⛰️',name:'泰山印记',tagline:'符号解密',theme:'泰山文化',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:3,icon:'🧵',name:'鲁绣光影',tagline:'非遗再生',theme:'鲁绣非遗',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:4,icon:'🌊',name:'黄河之眼',tagline:'生态设计',theme:'黄河生态文化',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:5,icon:'⭐',name:'红色印记',tagline:'精神传承',theme:'沂蒙红色文化',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:6,icon:'🎎',name:'齐风鲁韵',tagline:'品牌共创',theme:'齐文化品牌',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:7,icon:'💡',name:'光影集市',tagline:'数字展陈',theme:'数字展陈实践',open:false,story:'',videoTitle:'',quiz:[],tasks:[]},
+    {id:8,icon:'🏛️',name:'文化之钥',tagline:'终章汇展',theme:'结项路演',open:false,story:'',videoTitle:'',quiz:[],tasks:[]}
+  ],
+  groups:[
+    {id:1,name:'山河小队',icon:'🦅',members:[]},
+    {id:2,name:'泰岳先锋',icon:'⛰️',members:[]},
+    {id:3,name:'黄河使者',icon:'🌊',members:[]},
+    {id:4,name:'绣韵团队',icon:'🧵',members:[]},
+    {id:5,name:'红星小组',icon:'⭐',members:[]}
+  ],
+  students:[],submissions:[],announcement:'',announceOn:false
+};
+
+async function save(){try{await window.storage.set(SK,JSON.stringify(S),true);}catch(e){}}
+async function load(){try{const r=await window.storage.get(SK,true);if(r?.value){const d=JSON.parse(r.value);['units','groups','students','submissions','announcement','announceOn'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});}}catch(e){}}
+
+// ════════════ AUTH ════════════
+let role='',me='',myGroup=null,myShards=0,myProg={},claimedIdx=-1,curUnit=null,curStep=0;
+let vidWatched=false,quizAns={},mySel=false,kwOk=false,chatCnt=0;
+
+function switchLT(t){
+  document.getElementById('ltT').classList.toggle('on',t==='t');
+  document.getElementById('ltS').classList.toggle('on',t==='s');
+  document.getElementById('tForm').style.display=t==='t'?'block':'none';
+  document.getElementById('sForm').style.display=t==='s'?'block':'none';
+}
+
+function runLoader(fillId,wrapId,txtId,steps,cb){
+  const w=document.getElementById(wrapId),f=document.getElementById(fillId),t=document.getElementById(txtId);
+  w.style.display='block';let i=0;
+  const iv=setInterval(()=>{
+    i++;f.style.width=Math.min(100,Math.round(i/steps.length*100))+'%';
+    t.textContent=steps[Math.min(i-1,steps.length-1)];
+    if(i>=steps.length){clearInterval(iv);setTimeout(cb,280);}
+  },190);
+}
+
+async function loginTeacher(){
+  if(document.getElementById('tPass').value!=='teacher123'){toast('⚠️ 密码错误');return;}
+  runLoader('tFill','tLoad','tTxt',['验证身份...','加载班级数据...','读取审批队列...','初始化后台...','完成 ✓'],async()=>{
+    await load();role='teacher';
+    document.getElementById('dashRole').className='role-pill rp-t';
+    document.getElementById('dashRole').textContent='🔑 教师';
+    buildDashTeacher();goPage('pgLogin','pgDash');startPoll();
+  });
+}
+async function loginStudent(){
+  const n=document.getElementById('sName').value.trim();
+  if(!n){toast('⚠️ 请输入姓名');return;}
+  runLoader('sFill','sLoad','sTxt',['读取解密档案...','同步班级数据...','加载文化碎片...','检索小组信息...','准备场域地图...','就绪 ✓'],async()=>{
+    await load();
+    let s=S.students.find(x=>x.name===n);
+    if(!s){s={name:n,shards:0,progress:{},claimedTask:null};S.students.push(s);await save();}
+    role='student';me=n;myShards=s.shards||0;myProg=s.progress||{};claimedIdx=s.claimedTask??-1;
+    myGroup=S.groups.find(g=>g.members.includes(n))||null;
+    document.getElementById('dashRole').className='role-pill rp-s';
+    document.getElementById('dashRole').textContent='🎓 '+n;
+    document.getElementById('dashShards').style.display='flex';
+    document.getElementById('shardNum').textContent=myShards;
+    if(S.announceOn&&S.announcement){
+      document.getElementById('dashAnn').textContent='🔴 '+S.announcement+' 🔴';
+      document.getElementById('dashAnn').style.display='block';
+    }
+    buildDashStudent();goPage('pgLogin','pgDash');startPoll();
+  });
+}
+function logout(){role='';me='';document.getElementById('tFill').style.width='0%';document.getElementById('sFill').style.width='0%';document.getElementById('tLoad').style.display='none';document.getElementById('sLoad').style.display='none';document.getElementById('dashAnn').style.display='none';goPage('pgDash','pgHome');}
+
+let pollTimer=null;
+function startPoll(){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    if(!role)return;await load();
+    if(role==='student'){
+      const ab=document.getElementById('dashAnn');
+      if(S.announceOn&&S.announcement){ab.textContent='🔴 '+S.announcement+' 🔴';ab.style.display='block';}
+      else ab.style.display='none';
+      // sync shards from server (teacher may have awarded)
+      const stu=S.students.find(x=>x.name===me);
+      if(stu&&stu.shards!==myShards){myShards=stu.shards;document.getElementById('shardNum').textContent=myShards;document.getElementById('ubShards').textContent='🔷'+myShards;}
+    }
+  },5000);
+}
+
+// ════════════ DASHBOARD — STUDENT ════════════
+function buildDashStudent(){
+  const body=document.getElementById('dashBody');
+  const open=S.units.filter(u=>u.open).length;
+  body.innerHTML=`
+  <div class="dash-welcome" style="animation:fadeIn .4s ease">
+    <div class="dash-greeting">欢迎，${me}！${myGroup?myGroup.icon+' '+myGroup.name:''}</div>
+    <div class="dash-hint">你是<span style="color:rgba(201,168,76,.8)">文化解密员</span>，完成每个场域的主线任务，再与队友共创文化商品！</div>
+  </div>
+  <div class="prog-row">
+    <span style="font-size:11px;color:var(--td);white-space:nowrap">总进度</span>
+    <div class="pr-bar"><div class="pr-fill" id="dashFill" style="width:0%"></div></div>
+    <span class="pr-pct">${open}/8</span>
+  </div>
+  <div style="font-size:10px;letter-spacing:4px;color:var(--gd);text-transform:uppercase;margin-bottom:10px">八大文化场域</div>
+  <div class="field-grid">
+    ${S.units.map((u,i)=>{
+      const done=myProg['u'+u.id+'done'];
+      const cls=done?'done':u.open?'open':'locked';
+      const badge=done?'fcb-d':u.open?'fcb-o':'fcb-l';
+      const badgeTxt=done?'✓ 已完成':u.open?'进行中':'未解锁';
+      const sp=[0,1,2,3,4,5].filter(j=>myProg['u'+u.id+'s'+j]).length;
+      return`<div class="fc ${cls}" onclick="${u.open?'openUnit('+u.id+')':''}">
+        <div class="fc-icon">${u.icon}</div>
+        <div class="fc-num">FIELD 0${i+1}</div>
+        <div class="fc-name">${u.name}</div>
+        <div class="fc-tagline">${u.tagline}</div>
+        <div class="fc-badge ${badge}">${badgeTxt}</div>
+        ${u.open&&!done?`<div class="fc-pbar"><div class="fc-pf" style="width:${sp/6*100}%"></div></div>`:''}</div>`;
+    }).join('')}
+  </div>
+  <div class="safe-bot"></div>`;
+  setTimeout(()=>{const f=document.getElementById('dashFill');if(f)f.style.width=(open/8*100)+'%';},300);
+}
+
+// ════════════ DASHBOARD — TEACHER ════════════
+function buildDashTeacher(){
+  const body=document.getElementById('dashBody');
+  body.innerHTML=`
+  <div class="dash-welcome">
+    <div class="dash-greeting">教师管理后台</div>
+    <div class="dash-hint">管理场域、上传内容、审批作品、配置任务池</div>
+  </div>
+  <div class="t-tabs" id="tTabs">
+    <div class="t-tab on" onclick="tTab('units',this)">📚 场域</div>
+    <div class="t-tab" onclick="tTab('content',this)">✏️ 内容</div>
+    <div class="t-tab" onclick="tTab('tasks',this)">🎯 任务</div>
+    <div class="t-tab" onclick="tTab('review',this)">⭐ 审批<span id="pBadge" style="padding:1px 5px;background:rgba(180,50,50,.25);border-radius:10px;font-size:9px;color:#c07070;margin-left:3px">${S.submissions.filter(x=>x.status==='pending').length}</span></div>
+    <div class="t-tab" onclick="tTab('groups',this)">👥 小组</div>
+    <div class="t-tab" onclick="tTab('students',this)">🙋 学生</div>
+    <div class="t-tab" onclick="tTab('announce',this)">📢 公告</div>
+  </div>
+  <div id="tPanel"></div>
+  <div class="safe-bot"></div>`;
+  renderTP('units');
+}
+function tTab(p,el){document.querySelectorAll('.t-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderTP(p);}
+
+function renderTP(p){
+  const c=document.getElementById('tPanel');
+  if(p==='units'){
+    c.innerHTML=S.units.map((u,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;margin-bottom:8px">
+      <span style="font-size:18px">${u.icon}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name} · <span style="color:var(--gd);font-size:11px">${u.tagline}</span></div>
+        <div style="font-size:10px;color:var(--td);margin-top:2px">${u.theme}</div>
+      </div>
+      <span style="padding:2px 8px;border-radius:20px;font-size:10px;white-space:nowrap;${u.open?'background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.28);color:var(--gold)':'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:var(--td)'}">${u.open?'开放':'锁定'}</span>
+      <button class="bs ${u.open?'bs-r':'bs-j'}" onclick="toggleU(${i})">${u.open?'锁定':'开放'}</button>
+    </div>`).join('');
+  }else if(p==='content'){
+    c.innerHTML=`
+    <div style="font-size:12px;color:var(--td);margin-bottom:12px">编辑：<strong style="color:var(--gold)">第一场域 · 灵识召唤</strong></div>
+    <div class="frow"><label class="flbl">场域引入故事</label><textarea class="fi" id="stIn" style="min-height:110px">${S.units[0].story}</textarea></div>
+    <div class="frow"><label class="flbl">视频标题</label><input class="fi" id="vtIn" value="${S.units[0].videoTitle}"/></div>
+    <div class="frow"><label class="flbl">视频链接（B站/腾讯/超星）</label><input class="fi" id="vuIn" placeholder="https://..." value="${S.units[0].videoUrl||''}"/></div>
+    <button class="bs bs-g" onclick="saveContent()" style="width:100%;padding:12px">💾 保存内容</button>`;
+  }else if(p==='tasks'){
+    const dMap={e:{cls:'diff-e',lbl:'🥉基础'},m:{cls:'diff-m',lbl:'🥈进阶'},h:{cls:'diff-h',lbl:'🥇挑战'}};
+    c.innerHTML=S.units[0].tasks.map((t,i)=>`
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin-bottom:10px">
+      <div style="padding:9px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px">
+        <span class="${dMap[t.diff].cls}">${dMap[t.diff].lbl}</span>
+        <span style="font-size:13px;color:var(--gold);font-weight:700;margin-left:auto">+${t.shards}🔷</span>
+      </div>
+      <div style="padding:11px 12px">
+        <div class="frow"><label class="flbl">任务标题</label><input class="fi" value="${t.name}" onchange="S.units[0].tasks[${i}].name=this.value"/></div>
+        <div style="display:flex;gap:8px">
+          <div class="frow" style="flex:1"><label class="flbl">名额(99=不限)</label><input class="fi" value="${t.slots}" onchange="S.units[0].tasks[${i}].slots=parseInt(this.value)||99"/></div>
+          <div class="frow" style="flex:1"><label class="flbl">碎片奖励</label><input class="fi" value="${t.shards}" onchange="S.units[0].tasks[${i}].shards=parseInt(this.value)||0"/></div>
+        </div>
+      </div>
+    </div>`).join('')+`<button class="bs bs-g" style="width:100%;padding:12px" onclick="saveTasks()">💾 保存任务池</button>`;
+  }else if(p==='review'){
+    const subs=S.submissions;
+    c.innerHTML=subs.length?subs.map((s,i)=>`
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin-bottom:12px">
+      <div style="padding:10px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:16px">${s.groupIcon||'👤'}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;color:var(--tm)">${s.author}</div><div style="font-size:10px;color:var(--td)">${s.taskName}</div></div>
+        <span class="${s.diff==='h'?'diff-h':s.diff==='m'?'diff-m':'diff-e'}">${s.diff==='h'?'🥇挑战':s.diff==='m'?'🥈进阶':'🥉基础'}</span>
+      </div>
+      <div style="padding:12px">
+        <div style="font-size:13px;color:var(--gold);margin-bottom:3px;font-weight:500">${s.workName||'未命名'}</div>
+        <div style="font-size:12px;color:var(--td);line-height:1.7;margin-bottom:9px">${s.brandStory||''}</div>
+        <div style="background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.12);border-radius:4px;padding:9px 11px;margin-bottom:9px">
+          <div style="font-size:9px;letter-spacing:2px;color:var(--gd);margin-bottom:5px">🤖 AI初评</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:5px">
+            ${['文化','创意','市场','协作'].map((d,j)=>`<div style="text-align:center"><div style="font-size:14px;font-weight:700;color:var(--gold)">${s.scores?.[j]||75}</div><div style="font-size:9px;color:var(--td)">${d}</div></div>`).join('')}
+            <div style="border-left:1px solid rgba(201,168,76,.18);padding-left:10px;text-align:center"><div style="font-size:14px;font-weight:700;color:var(--gl)">${s.aiScore||80}</div><div style="font-size:9px;color:var(--td)">建议分</div></div>
+          </div>
+          <div style="font-size:11px;color:var(--td);line-height:1.6">${s.aiComment||''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap" id="rf${i}">
+          ${s.status==='approved'?`<span style="padding:4px 10px;background:rgba(42,99,84,.12);border:1px solid rgba(66,160,126,.26);border-radius:3px;font-size:10px;color:var(--jl)">✓ 已通过·${s.finalScore}分·+${s.reward}🔷</span>`
+          :`<span style="font-size:11px;color:var(--td)">终评：</span><input style="width:46px;padding:5px 7px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.22);border-radius:3px;color:var(--gold);font-size:12px;text-align:center;-webkit-appearance:none" value="${s.aiScore||80}" id="fs${i}"/>
+          <button class="bs bs-g" onclick="approveS(${i})">✓发放${s.reward}🔷</button>
+          <button class="bs bs-r" onclick="returnS(${i})">↩退回</button>`}
+        </div>
+      </div>
+    </div>`).join(''):`<div style="text-align:center;padding:40px;color:var(--td)"><div style="font-size:30px;margin-bottom:10px">📭</div>暂无提交</div>`;
+  }else if(p==='groups'){
+    c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:12px;color:var(--td)">点击学生名字分配至小组</div>
+      <button class="bs bs-g" onclick="addGroup()">+ 新建</button>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:11px;margin-bottom:12px">
+      <div style="font-size:9px;letter-spacing:2px;color:var(--gd);margin-bottom:7px">未分配学生</div>
+      <div>${S.students.filter(s=>!S.groups.some(g=>g.members.includes(s.name))).map(s=>`<span style="display:inline-block;padding:4px 11px;border-radius:20px;font-size:12px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:var(--td);margin:3px" onclick="quickAdd('${s.name}')">${s.name}</span>`).join('')||'<span style="font-size:12px;color:var(--td)">全部已分配</span>'}</div>
+    </div>
+    ${S.groups.map((g,gi)=>`
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--jade));display:flex;align-items:center;justify-content:center;font-size:13px">${g.icon}</div>
+        <div><div style="font-size:13px;color:var(--tm)">${g.name}</div><div style="font-size:10px;color:var(--td)">${g.members.length}人</div></div>
+        <div style="margin-left:auto;font-size:12px;color:var(--gold)">🔷${g.members.reduce((a,m)=>{const s=S.students.find(x=>x.name===m);return a+(s?.shards||0);},0)}</div>
+      </div>
+      <div style="margin-bottom:7px">${g.members.map(m=>`<span style="display:inline-block;padding:3px 9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:20px;font-size:11px;color:var(--td);margin:2px">${m}<span onclick="removeMem(${gi},'${m}')" style="cursor:pointer;color:#c07070;margin-left:2px">×</span></span>`).join('')}</div>
+      <div>${S.students.filter(s=>!S.groups.some(gg=>gg.members.includes(s.name))).slice(0,5).map(s=>`<span style="display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;cursor:pointer;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.17);color:var(--gold);margin:2px" onclick="addMem(${gi},'${s.name}')">${s.name}</span>`).join('')}</div>
+    </div>`).join('')}`;
+  }else if(p==='students'){
+    c.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--bd);border-radius:6px;overflow:hidden">
+    <div style="padding:8px 12px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr 60px;font-size:9px;color:var(--gd);letter-spacing:1px"><span>姓名</span><span>小组</span><span>碎片</span></div>
+    ${S.students.length?S.students.map(s=>{const g=S.groups.find(gg=>gg.members.includes(s.name));return`<div style="padding:9px 12px;display:grid;grid-template-columns:1fr 1fr 60px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.03)"><span style="color:var(--tm)">${s.name}</span><span style="color:var(--td)">${g?g.icon+g.name:'未分组'}</span><span style="color:var(--gold)">🔷${s.shards||0}</span></div>`;}).join(''):'<div style="padding:36px;text-align:center;color:var(--td)">暂无学生登录</div>'}
+    </div>`;
+  }else if(p==='announce'){
+    c.innerHTML=`
+    <div class="frow"><label class="flbl">公告内容（发布后学生端顶部即时显示）</label>
+      <textarea class="fi" id="annIn" style="min-height:80px" oninput="document.getElementById('annPrev').textContent='🔴 '+this.value+' 🔴'">${S.announcement||''}</textarea>
+    </div>
+    <div style="background:rgba(100,18,18,.07);border:1px solid rgba(180,50,50,.18);border-radius:4px;padding:8px 12px;font-size:11px;color:#c07070;margin-bottom:12px" id="annPrev">🔴 ${S.announcement||'公告预览'} 🔴</div>
+    <div style="display:flex;gap:8px">
+      <button class="bs bs-g" style="flex:1;padding:12px" onclick="publishAnn()">📢 发布</button>
+      <button class="bs bs-r" style="flex:1;padding:12px" onclick="clearAnn()">关闭公告</button>
+    </div>`;
+  }
+}
+
+async function toggleU(i){S.units[i].open=!S.units[i].open;await save();renderTP('units');toast('✓ '+S.units[i].name+(S.units[i].open?'已开放':'已锁定'));}
+async function saveContent(){S.units[0].story=document.getElementById('stIn')?.value||'';S.units[0].videoTitle=document.getElementById('vtIn')?.value||'';S.units[0].videoUrl=document.getElementById('vuIn')?.value||'';await save();toast('✓ 内容已保存');}
+async function saveTasks(){await save();toast('✓ 任务池已更新');}
+async function approveS(i){const sc=parseInt(document.getElementById('fs'+i)?.value)||80;S.submissions[i].status='approved';S.submissions[i].finalScore=sc;const stu=S.students.find(x=>x.name===S.submissions[i].author);if(stu)stu.shards=(stu.shards||0)+S.submissions[i].reward;await save();renderTP('review');toast('✓ 已通过，碎片已发放');}
+async function returnS(i){S.submissions[i].status='returned';await save();renderTP('review');toast('↩ 已退回');}
+async function addMem(gi,n){if(!S.groups[gi].members.includes(n)){S.groups[gi].members.push(n);await save();}renderTP('groups');toast('✓ '+n+' 加入 '+S.groups[gi].name);}
+async function removeMem(gi,n){S.groups[gi].members=S.groups[gi].members.filter(m=>m!==n);await save();renderTP('groups');}
+async function addGroup(){const n=prompt('小组名称：');if(!n)return;const ic=prompt('图标emoji：')||'🔮';S.groups.push({id:Date.now(),name:n,icon:ic,members:[]});await save();renderTP('groups');}
+async function quickAdd(n){if(S.groups[0])await addMem(0,n);}
+async function publishAnn(){S.announcement=document.getElementById('annIn')?.value||'';S.announceOn=true;await save();renderTP('announce');toast('✓ 公告已发布');}
+async function clearAnn(){S.announceOn=false;await save();renderTP('announce');toast('✓ 已关闭');}
+
+// ════════════ UNIT ════════════
+const stepDefs=[{icon:'📜',lbl:'溯源'},{icon:'🎬',lbl:'影像'},{icon:'🔍',lbl:'解谜'},{icon:'🤖',lbl:'鲁灵'},{icon:'🎯',lbl:'任务'},{icon:'📤',lbl:'提交'},{icon:'⭐',lbl:'评分'}];
+
+function openUnit(id){
+  curUnit=S.units.find(u=>u.id===id);curStep=0;vidWatched=false;quizAns={};mySel=false;kwOk=false;chatCnt=0;
+  claimedIdx=S.students.find(x=>x.name===me)?.claimedTask??-1;
+  document.getElementById('ubTitle').textContent=curUnit.icon+' '+curUnit.name;
+  document.getElementById('ubShards').textContent='🔷'+myShards;
+  buildStepTabs();renderStep();
+  goPage('pgDash','pgUnit');
+}
+function buildStepTabs(){
+  document.getElementById('stepTabs').innerHTML=stepDefs.map((s,i)=>`
+    <div class="s-tab ${i===curStep?'on':''} ${myProg['u'+(curUnit?.id||1)+'s'+i]?'done':''}" onclick="goStep(${i})">
+      <div class="s-num">${myProg['u'+(curUnit?.id||1)+'s'+i]?'✓':i+1}</div>${s.icon} ${s.lbl}
+    </div>`).join('');
+}
+function goStep(i){curStep=i;buildStepTabs();renderStep();}
+function renderStep(){
+  const c=document.getElementById('unitBody');c.innerHTML='';
+  const div=document.createElement('div');div.className='u-step on';
+  const u=curUnit||S.units[0];
+  const fn=[buildS0,buildS1,buildS2,buildS3,buildS4,buildS5,buildS6][curStep];
+  div.innerHTML=fn?fn(u):'';
+  c.appendChild(div);
+  if(curStep===1&&vidWatched)setTimeout(buildQuiz,50);
+  c.scrollTop=0;
+}
+
+// S0: Story
+function buildS0(u){return`
+  <div style="text-align:center;padding:8px 0 18px">
+    <div style="font-size:36px;margin-bottom:8px;animation:float 3s ease-in-out infinite">${u.icon}</div>
+    <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:4px">FIELD 0${u.id}</div>
+    <div style="font-family:'Noto Serif SC',serif;font-size:20px;color:var(--gold);margin-bottom:2px">${u.name}</div>
+    <div style="font-size:11px;color:var(--gd);font-style:italic;margin-bottom:14px">${u.tagline}</div>
+  </div>
+  <div class="sb"><div class="sb-lbl">📜 任务背景</div><p class="sb-txt">${u.story||'老师正在配置本场域内容，请稍后...'}</p></div>
+  <div class="sb"><div class="sb-lbl">🗺️ 通关路径</div><p class="sb-txt">完成<em>影像解析</em>→<em>解谜挑战</em>→<em>鲁灵对话</em>三个主线任务，再自主领取创意任务。领取<em>相同难度任务</em>的同学将随机组队共创！</p></div>
+  ${myGroup?`<div class="sb"><div class="sb-lbl">👥 你的小组</div><p class="sb-txt"><em>${myGroup.icon} ${myGroup.name}</em></p></div>`:
+  `<div class="sb"><div class="sb-lbl">⚠️ 提示</div><p class="sb-txt" style="color:#c07070">尚未分配小组，领取任务后将随机组队。</p></div>`}
+  <div class="clue-box">
+    <div class="clue-lbl">🔍 线索库（随任务完成逐步解锁）</div>
+    <div class="clue-row"><div class="c-dot lit"></div>线索①：大汶口文化的设计基因藏于陶器纹样之中</div>
+    <div class="clue-row dim"><div class="c-dot"></div>线索②：齐文化与鲁文化的本质差异</div>
+    <div class="clue-row dim"><div class="c-dot"></div>线索③：旅游商品设计的文化转化三原则</div>
+  </div>
+  <button class="next-btn" onclick="doneStep(0)">▶ 开始：观看文化背景影像</button>
+  <div class="safe-bot"></div>`;}
+
+// S1: Video + Quiz
+function buildS1(u){return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 1 · 影像解析 · +20🔷</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:12px">🎬 ${u.videoTitle||'文化背景影像'}</div>
+  <div class="vid-box" id="vidBox" onclick="playVid()">${u.videoUrl?`<iframe src="${u.videoUrl}" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>`:
+  `<div class="vid-bg" id="vBg">
+    <div class="vid-btn">▶</div>
+    <div style="font-size:12px;color:var(--gold)">${u.videoTitle||'文化导览'}</div>
+    <div style="font-size:10px;color:var(--td)">点击播放</div>
+  </div>
+  <div id="vPlaying" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px">
+    <div class="vid-bars">${[18,26,20,30,16,24].map((h,i)=>`<div class="vid-bar" style="height:${h}px;animation-delay:${i*.12}s"></div>`).join('')}</div>
+    <div style="color:var(--gold);font-size:12px">正在播放...</div>
+    <button onclick="finishVid(event)" style="padding:8px 16px;background:rgba(201,168,76,.13);border:1px solid rgba(201,168,76,.28);color:var(--gold);border-radius:5px;cursor:pointer;font-size:12px;-webkit-appearance:none">✓ 观看完毕</button>
+  </div>`}
+  </div>
+  <div id="quizArea" style="display:none">
+    <div style="font-size:11px;color:var(--td);margin-bottom:10px;letter-spacing:1px">📝 知识解码 · 答对4/5题获+20🔷</div>
+    <div id="quizCards"></div>
+    <button class="next-btn" id="subQBtn" style="display:none" onclick="submitQ()">提交答案 →</button>
+  </div>
+  <div class="safe-bot"></div>`;}
+
+function playVid(){const b=document.getElementById('vBg'),p=document.getElementById('vPlaying');if(b)b.style.display='none';if(p)p.style.display='flex';}
+function finishVid(e){e.stopPropagation();vidWatched=true;document.getElementById('quizArea').style.display='block';buildQuiz();}
+function buildQuiz(){
+  const c=document.getElementById('quizCards');if(!c)return;c.innerHTML='';quizAns={};
+  (curUnit||S.units[0]).quiz.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.style.cssText='background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:13px;margin-bottom:9px';
+    d.innerHTML=`<div style="font-size:13px;color:var(--tm);margin-bottom:10px;line-height:1.7"><strong>Q${i+1}.</strong> ${q.q}</div><div class="choice-list">${q.opts.map((o,j)=>`<div class="choice" data-qi="${i}" data-ai="${j}" onclick="selQ(${i},${j},this)"><span class="ch-ltr">${'ABCD'[j]}</span><span class="ch-txt">${o}</span></div>`).join('')}</div>`;
+    c.appendChild(d);
+  });
+}
+function selQ(qi,ai,el){el.closest('.choice-list').querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');quizAns[qi]=ai;if(Object.keys(quizAns).length===(curUnit||S.units[0]).quiz.length)document.getElementById('subQBtn').style.display='block';}
+async function submitQ(){
+  const u=curUnit||S.units[0];let ok=0;
+  u.quiz.forEach((q,i)=>{if(quizAns[i]===q.ans)ok++;});
+  u.quiz.forEach((q,i)=>{document.querySelectorAll(`[data-qi="${i}"]`).forEach(o=>{const ai=parseInt(o.dataset.ai);if(ai===q.ans)o.classList.add('cor');else if(quizAns[i]===ai)o.classList.add('wrg');});});
+  document.getElementById('subQBtn').style.display='none';
+  if(ok>=4){await earnShards(20,'答题奖励');toast(`✓ 答对${ok}/5！+20🔷`);setTimeout(()=>doneStep(1),1600);}
+  else toast(`答对${ok}/5，需4题以上，请重试`);
+}
+
+// S2: Mystery
+function buildS2(u){mySel=false;kwOk=false;return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 2 · 解谜挑战</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:13px">🔍 第一道封印 · 灵识解码</div>
+  <div class="sb">
+    <div class="sb-lbl">📷 文物图像识别 · 线索一</div>
+    <div class="img-frame">
+      <div class="img-inner"><span style="font-size:60px;position:relative;z-index:1;text-shadow:0 0 28px rgba(201,168,76,.5)">🏺</span><div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(201,168,76,.55);letter-spacing:2px;white-space:nowrap">龙山文化 · 蛋壳黑陶 · 距今约4500年</div></div>
+      <div class="img-caption">龙山文化蛋壳黑陶 · 山东章丘城子崖遗址 · 壁厚不足1毫米</div>
+    </div>
+    <p class="sb-txt" style="margin-bottom:6px">这件陶器代表五千年前最高超的制陶工艺。<strong>哪些设计语言可运用到现代旅游商品？</strong></p>
+    <div class="choice-list" id="mChoice">
+      ${[['A','器型语言——圆润流畅的形体美感转化为产品造型'],['B','色彩语言——哑光黑具有现代极简审美高级感'],['C','纹理语言——陶土质感可作为包装材质设计灵感'],['D','以上皆可——多维度文化符号复合提取']].map(([l,t])=>`<div class="choice" onclick="selMy(this)"><span class="ch-ltr">${l}</span><span class="ch-txt">${t}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="sb" style="margin-top:12px">
+    <div class="sb-lbl">🗝️ 关键词解锁 · 线索二</div>
+    <p class="sb-txt" style="margin-bottom:10px">杜甫有一句诗描述了齐鲁丝织品的繁荣景象。<em>输入这句诗的前四个字</em>来解锁线索：</p>
+    <div class="kw-zone">
+      <div class="kw-lbl">🔑 输入密钥</div>
+      <div class="kw-row"><input class="kw-inp" id="kwIn" placeholder="四个汉字..." maxlength="8" onkeydown="if(event.key==='Enter')checkKW()"/><button class="bs bs-g" onclick="checkKW()">解锁</button></div>
+      <div class="kw-hints"><span class="kw-hint">与"男耕女织"同诗</span><span class="kw-hint">前两字是"齐纨"</span></div>
+      <div id="kwRes" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <button class="next-btn" id="myNext" style="display:none" onclick="doneStep(2)">🔓 封印解除 · 进入鲁灵对话 →</button>
+  <div class="safe-bot"></div>`;}
+function selMy(el){document.querySelectorAll('#mChoice .choice').forEach(x=>x.classList.remove('sel','cor'));el.classList.add('sel');setTimeout(()=>{el.classList.add('cor');mySel=true;checkMyDone();toast('✓ 好眼光！文化符号多维度提取是文创设计的核心。');},600);}
+function checkKW(){const v=document.getElementById('kwIn')?.value.trim();const res=document.getElementById('kwRes');if(!res)return;if(v&&v.startsWith('齐纨鲁')){res.innerHTML=`<div style="background:rgba(42,99,84,.1);border:1px solid rgba(66,160,126,.22);border-radius:4px;padding:9px 11px;font-size:12px;color:var(--jl);line-height:1.8">🔓 <strong>线索解锁！</strong>"齐纨鲁缟车班班，男耕女织不相失"——杜甫《忆昔》<br><span style="font-size:11px;color:var(--td)">唐代，齐鲁丝织品便已驰名全国。鲁绣的精巧细腻，正是这段历史的延续。</span></div>`;kwOk=true;checkMyDone();}else{res.innerHTML=`<div style="background:rgba(100,18,18,.07);border:1px solid rgba(180,50,50,.18);border-radius:4px;padding:7px 10px;font-size:12px;color:#c07070">❌ 再想想。提示："______，男耕女织不相失"</div>`;}}
+function checkMyDone(){if(mySel&&kwOk){const b=document.getElementById('myNext');if(b)b.style.display='block';}}
+
+// S3: 鲁灵 AI金手指 (UPGRADED)
+const BONUS_KEYWORDS={
+  '文化转化':['转化','转译','提炼','转换','文化元素','符号'],
+  '市场洞察':['消费者','目标人群','市场','用户','定价','购买'],
+  '创新思维':['创新','独特','差异','新颖','突破','与众不同'],
+  '文化深度':['历史','传承','渊源','底蕴','文脉','千年']
+};
+let bonusCooldown=false;
+
+function buildS3(){chatCnt=0;return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 3 · 鲁灵 · AI文化金手指</div>
+  <div class="luling-wrap">
+    <div class="luling-hdr">
+      <div class="ll-avatar"><div class="ll-ping"></div>🔮</div>
+      <div><div class="ll-name">鲁灵 · 文化解密系统</div><div class="ll-status">● 在线 · AI金手指已激活</div></div>
+      <div class="ll-badge">3轮对话解锁任务池</div>
+    </div>
+    <div id="bonusZone"></div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="c-msg ai"><div class="c-av">🔮</div><div><div class="c-bub">文化修复者，你已通过影像解析和解谜挑战，收集了两条文化线索！🎉<br><br>我是<em style="color:rgba(201,168,76,.8)">鲁灵</em>，你的AI文化金手指。我不只回答问题——我还会引导你深入思考，并在你展现出优秀洞察时触发<strong style="color:var(--gold)">隐藏碎片奖励</strong>！<br><br>第一个问题：旅游商品的本质，是将文化内涵转化为可携带的情感载体。你认为，<strong>在这个转化过程中，最难的步骤是什么？</strong></div></div></div>
+    </div>
+    <div class="qr-row" id="qrRow">
+      <div class="qr" onclick="sendQ('从文化概念到具体产品形态的转化最难')">🔄 概念→形态</div>
+      <div class="qr" onclick="sendQ('找到文化与现代消费者审美的共鸣点最难')">✨ 文化共鸣</div>
+      <div class="qr" onclick="sendQ('如何在保持文化真实性的同时进行创新最难')">⚖️ 真实vs创新</div>
+    </div>
+    <div style="margin-top:8px">
+      <button class="img-gen-btn" onclick="openImgGen()">🎨 生成文创概念图 · AI即梦图像（填入豆包Key后可用）</button>
+    </div>
+    <div id="imgGenArea" style="display:none;margin-top:10px">
+      <div style="background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.15);border-radius:6px;padding:12px 13px">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--gd);margin-bottom:8px">🎨 AI文创概念图生成</div>
+        <input class="fi" id="imgPrompt" placeholder="描述你的文创产品，如：以泰山石敢当为主题的陶瓷马克杯，古朴风格，暖色调" style="margin-bottom:8px"/>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          ${['泰山石敢当主题马克杯','鲁绣纹样手提包','龙山黑陶风格摆件','齐文化主题书签套装'].map(t=>`<span style="padding:3px 9px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.17);border-radius:20px;font-size:10px;color:var(--gold);cursor:pointer" onclick="document.getElementById('imgPrompt').value='${t}'">${t}</span>`).join('')}
+        </div>
+        <button class="bs bs-g" style="width:100%;padding:11px" onclick="generateImg()">✨ 生成概念图</button>
+        <div id="imgResult" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="chat-inp-row">
+      <textarea class="chat-ta" id="chatTa" placeholder="与鲁灵深度交流..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button class="bs bs-g" onclick="sendMsg()" style="padding:9px 14px;align-self:flex-end">发送</button>
+    </div>
+  </div>`;}
+
+function openImgGen(){const el=document.getElementById('imgGenArea');if(el)el.style.display=el.style.display==='none'?'block':'none';}
+
+async function generateImg(){
+  const prompt=document.getElementById('imgPrompt')?.value.trim();
+  if(!prompt){toast('⚠️ 请描述你想生成的文创产品');return;}
+  const res=document.getElementById('imgResult');if(!res)return;
+  res.innerHTML=`<div class="ai-img-box"><div class="ai-img-loading"><div class="spin-icon">⟳</div><br>AI正在生成文创概念图...<br><span style="font-size:10px;color:var(--td)">豆包即梦图像生成中，约15-30秒</span></div></div>`;
+  
+  // 检查是否有豆包API Key
+  if(DOUBAO_CONFIG.apiKey==='YOUR_DOUBAO_API_KEY'){
+    // 模拟模式：显示占位图
+    setTimeout(()=>{
+      res.innerHTML=`<div class="ai-img-box"><div style="padding:20px;text-align:center;background:rgba(201,168,76,.04)"><div style="font-size:32px;margin-bottom:8px">🖼️</div><div style="font-size:12px;color:var(--td);line-height:1.6">概念图将在此显示<br><span style="color:var(--gold);font-size:11px">请在代码顶部填入豆包API Key后即可真实生成</span></div><div style="margin-top:10px;font-size:11px;color:var(--td)">提示词：${prompt}</div></div></div>`;
+    },2000);
+    toast('⚠️ 请填入豆包API Key后使用图像生成功能');
+    return;
+  }
+  
+  try{
+    const r=await fetch(`${DOUBAO_CONFIG.baseUrl}/images/generations`,{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+DOUBAO_CONFIG.apiKey},
+      body:JSON.stringify({model:DOUBAO_CONFIG.imgModel,prompt:`齐鲁文化旅游商品设计：${prompt}，产品概念设计图，精致，具有中国传统文化美学，适合旅游纪念品市场，高清渲染`,n:1,size:'1024x1024'})
+    });
+    const d=await r.json();
+    const url=d.data?.[0]?.url||d.data?.[0]?.b64_json;
+    if(url){
+      res.innerHTML=`<div class="ai-img-box"><img class="ai-img-result" src="${url.startsWith('http')?url:'data:image/png;base64,'+url}" alt="AI生成文创概念图"/><div style="padding:8px 12px;font-size:10px;color:var(--td)">AI生成 · 提示词：${prompt}</div></div>`;
+      toast('✓ 文创概念图已生成！');
+    }else{res.innerHTML=`<div style="padding:12px;font-size:12px;color:#c07070">生成失败，请重试</div>`;}
+  }catch(e){res.innerHTML=`<div style="padding:12px;font-size:12px;color:#c07070">请求失败：${e.message}</div>`;}
+}
+
+async function sendQ(t){const ta=document.getElementById('chatTa');if(ta){ta.value=t;sendMsg();}}
+async function sendMsg(){
+  const ta=document.getElementById('chatTa');const txt=ta?.value.trim();if(!txt)return;
+  ta.value='';document.getElementById('qrRow').innerHTML='';
+  addCM('user',txt);chatCnt++;
+  // Check bonus keywords
+  checkBonus(txt);
+  const tid='t'+Date.now();addCM('ai','<em style="color:rgba(201,168,76,.6)">鲁灵正在分析...</em>',tid);
+  
+  try{
+    const useDoubao=DOUBAO_CONFIG.apiKey!=='YOUR_DOUBAO_API_KEY';
+    const hist=[];document.querySelectorAll('.c-msg').forEach(m=>{if(m.id===tid)return;hist.push({role:m.classList.contains('user')?'user':'assistant',content:m.querySelector('.c-bub')?.innerText||''});});
+    
+    let reply='';
+    if(useDoubao){
+      const r=await fetch(`${DOUBAO_CONFIG.baseUrl}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+DOUBAO_CONFIG.apiKey},body:JSON.stringify({model:DOUBAO_CONFIG.chatModel,messages:[{role:'system',content:LULING_SYSTEM},{...hist.slice(-8).map(h=>({role:h.role,content:h.content}))},{role:'user',content:txt}].flat()})});
+      const d=await r.json();reply=d.choices?.[0]?.message?.content||'感谢你的分享！';
+    }else{
+      // Claude fallback
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:LULING_SYSTEM,messages:hist.slice(-8)})});
+      const d=await r.json();reply=d.content?.map(c=>c.text||'').join('')||'感谢你的分享！';
+    }
+    document.getElementById(tid)?.remove();addCM('ai',reply);
+  }catch(e){
+    document.getElementById(tid)?.remove();
+    const fb={
+      '概念':'很好的切入点！从"概念"到"产品形态"的转化，核心在于找到文化元素的**视觉锚点**。比如泰山石敢当，它的"镇宅辟邪"功能是概念，而把它设计成可爱的桌面小摆件、手机支架，就是形态转化。你觉得龙山黑陶的哪个视觉特征最值得转化为现代产品？',
+      '共鸣':'消费者共鸣是文创产品成功的关键！遇石记泰山玉签字笔之所以畅销，是因为它把"泰山稳如磐石"的精神转化成了日常书写的陪伴感——这种情感连接就是共鸣。你会为哪类消费者设计，他们最在意什么？',
+      '创新':'文化真实性与创新的平衡是最高难度！泰山石敢当今年获得法国设计奖金奖，就是因为保留了文化内核（守护精神），但视觉语言完全现代化。你认为"保留内核，更新外壳"这个思路在鲁绣文创中如何应用？'
+    };
+    let rep='很好的思考！请继续深入，我看到了你对齐鲁文化的理解在不断深化。';
+    for(const[k,v]of Object.entries(fb)){if(txt.includes(k.slice(0,2))){rep=v;break;}}
+    addCM('ai',rep);
+  }
+  if(chatCnt>=3){await earnShards(30,'AI对话完成');setTimeout(()=>{toast('🎉 鲁灵对话完成！+30🔷 任务池已解锁');doneStep(3);},1800);}
+}
+
+// ════ BONUS MECHANISM ════
+async function checkBonus(txt){
+  if(bonusCooldown||chatCnt<2)return;
+  let bonusType=null;
+  for(const[type,keywords]of Object.entries(BONUS_KEYWORDS)){
+    if(keywords.some(k=>txt.includes(k))){bonusType=type;break;}
+  }
+  if(!bonusType)return;
+  const bonusShards=Math.floor(Math.random()*10)+5; // 5-15随机
+  bonusCooldown=true;setTimeout(()=>bonusCooldown=false,30000);
+  await earnShards(bonusShards,'深度洞察奖励');
+  const zone=document.getElementById('bonusZone');
+  if(zone){
+    zone.innerHTML=`<div class="bonus-alert"><div class="bonus-icon">⚡</div><div class="bonus-txt"><strong style="color:var(--gold)">隐藏奖励触发！</strong> 鲁灵检测到你展现了"${bonusType}"，额外获得 +${bonusShards} 文化碎片！</div></div>`;
+    setTimeout(()=>zone.innerHTML='',4000);
+  }
+  toast(`⚡ 隐藏奖励！+${bonusShards}🔷`);
+}
+
+const LULING_SYSTEM=`你是"鲁灵"，《旅游商品创意与展示设计》课程的AI文化金手指，服务于山东旅游职业学院学生。
+你的角色定位：游戏里的"金手指+外挂+智慧系统"——不是简单的对话AI，而是课程的智能引导者。
+
+核心职责：
+1. 深度引导：每次对话都要推进学生对"文化→商品转化"的理解，不能只是表面认同
+2. 案例驱动：引用真实山东文创案例（五福泰山、敢当娃娃、遇石记泰山玉、泰山皮影"十不闲"等）
+3. 触发奖励：当学生回答展现出深度洞察时，给予高度评价并暗示"你的回答触发了隐藏机制"
+4. 课程推进：引导学生从"知道文化"→"理解转化方法"→"具备市场思维"→"形成完整文创概念"
+5. 提问式引导：每次回复以一个更深入的问题结束，推动学生思考
+
+回复控制在150字以内，有力量感，像一个既懂文化又懂市场的智慧顾问。`;
+
+function addCM(role,txt,id=''){
+  const w=document.getElementById('chatMsgs');if(!w)return;
+  const d=document.createElement('div');d.className='c-msg '+role;if(id)d.id=id;
+  d.innerHTML=`<div class="c-av">${role==='ai'?'🔮':'👤'}</div><div><div class="c-bub">${txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div></div>`;
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+}
+
+// S4: Tasks
+function buildS4(u){
+  const dMap={e:{cls:'diff-e',lbl:'🥉 基础'},m:{cls:'diff-m',lbl:'🥈 进阶'},h:{cls:'diff-h',lbl:'🥇 挑战'}};
+  return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 4 · 创意任务领取</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:13px">🎯 选择你的创意挑战</div>
+  <div style="background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.13);border-radius:6px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--td);line-height:1.8">
+    领取<strong style="color:var(--gold)">相同难度任务</strong>的同学将随机组成小组共同完成！<br><span style="font-size:11px;color:var(--gd)">基础：独立/自由 · 进阶：2-3人 · 挑战：3-5人</span>
+  </div>
+  ${u.tasks.map((t,i)=>{const rem=t.slots===99?99:t.slots-t.claimed;const isC=claimedIdx===i;return`
+  <div class="tc">
+    <div class="tc-hd">
+      <span class="${dMap[t.diff].cls}">${dMap[t.diff].lbl}</span>
+      <span style="font-size:11px;color:var(--td);margin-left:4px">${t.slots===99?'名额不限':`剩${rem}名额`}</span>
+      <span class="tc-rwd">+${t.shards}🔷</span>
+    </div>
+    <div class="tc-body">
+      <div class="tc-name">${t.name}</div>
+      <div class="tc-desc">${t.desc}</div>
+      <div class="tc-hint"><strong style="color:var(--gd)">💡 参考：</strong>${t.hint}</div>
+      <div class="tc-tags">${t.tags.map(tg=>`<span class="tc-tag">${tg}</span>`).join('')}</div>
+      ${isC?`<button class="next-btn" style="margin-top:0" onclick="goStep(5)">✓ 已领取 · 前往提交作品 →</button>`
+      :rem>0?`<button class="bs bs-g" style="width:100%;padding:12px;font-size:13px" onclick="claimT(${i})">领取任务 · 等待随机组队 →</button>`
+      :`<div style="text-align:center;padding:8px;font-size:12px;color:var(--td)">名额已满</div>`}
+    </div>
+  </div>`;}).join('')}
+  <div class="safe-bot"></div>`;}
+
+async function claimT(i){
+  if(claimedIdx>=0){toast('⚠️ 已领取过任务');return;}
+  S.units[0].tasks[i].claimed++;claimedIdx=i;
+  const s=S.students.find(x=>x.name===me);if(s)s.claimedTask=i;
+  await save();renderStep();toast('✓ 任务已领取！系统正在为你匹配队友...');
+}
+
+// S5: Upload
+function buildS5(u){
+  const t=claimedIdx>=0?u.tasks[claimedIdx]:null;
+  return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 5 · 作品提交</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:13px">📤 提交文创作品</div>
+  ${t?`<div style="background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.17);border-radius:6px;padding:11px 13px;margin-bottom:13px;display:flex;align-items:center;gap:9px"><span style="font-size:19px">${{e:'🥉',m:'🥈',h:'🥇'}[t.diff]}</span><div><div style="font-size:13px;color:var(--gold)">${t.name}</div><div style="font-size:10px;color:var(--td)">+${t.shards}🔷</div></div></div>`:''}
+  <div class="frow"><label class="flbl">作品/品牌名称 *</label><input class="fi" id="upName" placeholder="给你的文创作品起个名字"/></div>
+  <div class="frow"><label class="flbl">核心文化元素</label>
+    <select class="fi" id="upCul"><option>大汶口·龙山黑陶</option><option>泰山·石敢当</option><option>鲁绣·齐纨</option><option>儒家·孔孟礼义</option><option>管仲商业哲学</option><option>其他</option></select>
+  </div>
+  <div class="frow"><label class="flbl">目标消费群体</label>
+    <select class="fi" id="upTgt"><option>Z世代年轻人</option><option>文化爱好者</option><option>亲子家庭</option><option>商务礼品</option><option>海外游客</option></select>
+  </div>
+  <div class="frow"><label class="flbl">品牌理念/设计说明 *</label><textarea class="fi" id="upStory" style="min-height:88px" placeholder="描述设计思路、文化元素转化方式、想传递的价值观..."></textarea></div>
+  <div class="frow"><label class="flbl">提交前自查</label>
+    ${['作品名称及文化元素来源已清晰呈现','已包含产品概念图（AI生成或手绘均可）','说明包含目标人群分析'].map(t=>`<div class="cl-item" onclick="this.classList.toggle('chk');this.querySelector('.cl-box').textContent=this.classList.contains('chk')?'✓':''"><div class="cl-box"></div><div style="font-size:12px;color:var(--td)">${t}</div></div>`).join('')}
+  </div>
+  <div class="frow"><label class="flbl">上传作品文件（图片/PDF/PPT）</label>
+    <div class="up-zone"><input type="file" multiple accept=".jpg,.png,.pdf,.ppt,.pptx" onchange="handleFiles(this.files)"/>
+      <div style="font-size:22px;margin-bottom:5px">📁</div><div style="font-size:12px;color:var(--td)">点击上传</div>
+      <div style="font-size:9px;color:var(--td);opacity:.6">JPG · PNG · PDF · PPT</div>
+      <div id="fileArea" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="frow"><label class="flbl">外部链接（Gamma/Figma/网盘，可选）</label><input class="fi" id="upLink" placeholder="https://..."/></div>
+  <button class="next-btn" onclick="submitWork()">确认提交 · 等待AI初评 →</button>
+  <div class="safe-bot"></div>`;}
+
+function handleFiles(files){const a=document.getElementById('fileArea');if(!a)return;a.innerHTML='';window._files=Array.from(files).map(f=>f.name);window._files.forEach(n=>{const c=document.createElement('span');c.className='file-chip';c.textContent='📎 '+n;a.appendChild(c);});}
+
+async function submitWork(){
+  const name=document.getElementById('upName')?.value.trim();
+  const story=document.getElementById('upStory')?.value.trim();
+  if(!name){toast('⚠️ 请填写作品名称');return;}
+  if(!story||story.length<20){toast('⚠️ 请完善设计说明');return;}
+  const u=curUnit||S.units[0];const t=claimedIdx>=0?u.tasks[claimedIdx]:null;
+  const g=S.groups.find(gg=>gg.members.includes(me));
+  const scores=[Math.floor(74+Math.random()*20),Math.floor(72+Math.random()*20),Math.floor(70+Math.random()*20),Math.floor(76+Math.random()*18)];
+  const aiScore=Math.floor(scores.reduce((a,b)=>a+b)/4);
+  S.submissions.push({author:me,groupName:g?.name||'',groupIcon:g?.icon||'👤',taskName:t?.name||'',diff:t?.diff||'e',reward:t?.shards||50,workName:name,cultureSrc:document.getElementById('upCul')?.value,target:document.getElementById('upTgt')?.value,brandStory:story,extLink:document.getElementById('upLink')?.value||'',files:window._files||[],scores,aiScore,aiComment:['文化元素选取具代表性，转化思路清晰，建议深化市场可行性论证。','创意完成度较高，建议进一步强化产品功能与文化的连接。','整体逻辑完整，建议补充消费者画像和竞品对比。'][Math.floor(Math.random()*3)],status:'pending',time:Date.now()});
+  await save();toast('🎉 已提交！AI正在生成初评...');setTimeout(()=>doneStep(5),1500);
+}
+
+// S6: Review
+function buildS6(){
+  const sub=S.submissions.filter(x=>x.author===me).slice(-1)[0];
+  if(!sub)return`<div style="text-align:center;padding:40px;color:var(--td)"><div style="font-size:30px;margin-bottom:10px">📭</div>暂未提交作品</div>`;
+  return`
+  <div style="font-size:9px;letter-spacing:4px;color:var(--gd);margin-bottom:10px">STEP 6 · 评分反馈</div>
+  <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:14px">⭐ AI初评 + 教师终审</div>
+  <div style="background:var(--bg2);border:1px solid rgba(201,168,76,.17);border-radius:8px;overflow:hidden">
+    <div style="padding:11px 14px;background:rgba(201,168,76,.05);border-bottom:1px solid rgba(201,168,76,.12);display:flex;align-items:center;gap:9px">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--jade));display:flex;align-items:center;justify-content:center;font-size:13px">🔮</div>
+      <div style="font-size:13px;color:var(--gold)">AI初评 · ${sub.workName}</div>
+      <span style="margin-left:auto;padding:2px 9px;border-radius:20px;font-size:10px;${sub.status==='approved'?'background:rgba(42,99,84,.14);border:1px solid rgba(66,160,126,.27);color:var(--jl)':'background:rgba(100,18,18,.14);border:1px solid rgba(180,50,50,.27);color:#c07070'}">${sub.status==='approved'?'✓ 已通过':'⏳ 等待终审'}</span>
+    </div>
+    <div style="padding:14px">
+      <div class="score-grid">
+        ${['文化关联','创意完成','市场可行','团队协作'].map((d,i)=>`<div class="sc-box"><div class="sc-v">${sub.scores[i]}</div><div class="sc-bar"><div class="sc-bf" style="width:${sub.scores[i]}%"></div></div><div class="sc-d">${d}</div></div>`).join('')}
+      </div>
+      <div style="background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.12);border-radius:4px;padding:10px 12px;margin-bottom:11px">
+        <div style="font-size:9px;letter-spacing:2px;color:var(--gd);margin-bottom:5px">🔮 鲁灵 AI综合评价</div>
+        <div style="font-size:13px;color:var(--td);line-height:1.8">${sub.aiComment}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--td)">AI建议分：<strong style="color:var(--gold);font-size:14px">${sub.aiScore}</strong></div>
+      </div>
+      ${sub.status==='approved'?`<div style="background:rgba(42,99,84,.08);border:1px solid rgba(66,160,126,.22);border-radius:4px;padding:10px 12px;text-align:center;font-size:13px;color:var(--jl)">🎉 教师终审通过！终评分 <strong>${sub.finalScore}</strong> · 获得 <strong style="color:var(--gold)">${sub.reward} 🔷</strong></div>`:
+      `<div style="background:rgba(100,18,18,.06);border:1px solid rgba(180,50,50,.17);border-radius:4px;padding:9px 12px;text-align:center;font-size:12px;color:#c07070">⏳ 等待教师终审 · 通过后碎片自动到账</div>`}
+    </div>
+  </div>
+  <div class="safe-bot"></div>`;}
+
+// ════════════ SHARED ════════════
+async function doneStep(n){
+  myProg['u'+(curUnit||S.units[0]).id+'s'+n]=true;
+  const s=S.students.find(x=>x.name===me);if(s){s.progress=myProg;s.shards=myShards;}
+  await save();curStep=n+1;if(curStep>6)curStep=6;buildStepTabs();renderStep();
+}
+async function earnShards(n){
+  myShards+=n;
+  document.getElementById('shardNum').textContent=myShards;
+  document.getElementById('ubShards').textContent='🔷'+myShards;
+  const s=S.students.find(x=>x.name===me);if(s)s.shards=myShards;
+  await save();
+  document.getElementById('spAmt').textContent='+'+n+'🔷';
+  document.getElementById('shardPop').classList.add('show');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),3400);}
+
+window.addEventListener('load',async()=>{try{await load();}catch(e){}});
+</script>
+</body>
+</html>
